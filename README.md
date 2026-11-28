@@ -16,7 +16,7 @@ vte.cx BaaS を使った Next.js アプリケーションのスタータープ�
 | リソース                        | URL                                             |
 | ------------------------------- | ----------------------------------------------- |
 | 公式サイト                      | https://vte.cx/                                 |
-| ドキュメント                    | https://vte.cx/documentation.html               |
+| 仕様                    | https://vte.cx/spec.html               |
 | 公式ブログ                      | https://blog.vte.cx/                            |
 | 公式ガイド（Zenn）              | https://zenn.dev/p/vtecx                        |
 | 管理画面                        | https://admin.vte.cx/index.html                 |
