@@ -22,6 +22,9 @@ _mail.smtp.host=smtp.resend.com
 _mail.smtp.port=465
 _mail.smtp.auth=true
 _recaptcha.sitekey=your_recaptcha_site_key
+// recaptcha_site_key V3
+//  localhost:6LfCvngUAAAAAJssdYdZkL5_N8blyXKjjnhW4Dsn
+//  vercel:6Ldy9ucjAAAAAGXR-Si1yJV7e7-IJ8sKwLFk-yKa
 </rights>
   </entry>
   <entry>
