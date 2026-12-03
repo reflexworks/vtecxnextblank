@@ -27,7 +27,7 @@ minimumReleaseAgeExclude:
   - '@rspack/cli@2.2.1 || 2.2.3'
   - '@rspack/core@2.2.1 || 2.2.3'
   - jotai@3.0.0
-  - '@vtecx/vtecxdocument@1.0.4 || 1.0.5 || 1.0.6 || 1.0.7 || 1.0.10'
+  - '@vtecx/vtecxdocument@1.0.4 || 1.0.5 || 1.0.6 || 1.0.7 || 1.0.10 || 1.0.17'
   - '@vtecx/vtecxnext@3.3.1'
   - '@next/env@16.4.2'
   - '@next/swc-darwin-arm64@16.4.2'
