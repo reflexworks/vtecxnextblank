@@ -1,0 +1,27 @@
+# プッシュ・プルリクエストのたびに lint・規則のテスト・型チェックを回す。
+# 整形（prettier）は既存ファイルが未整形のため入れていない。触ったファイルだけ `npx prettier --check` で確かめる（CLAUDE.md の確認 A）。
+# Claude Code の hooks（.claude/）は作業中の取りこぼしを拾うが、1 度止めたあとは通すので、最後の砦はここ。
+# ビルド（next build）は環境変数（VTECX_URL など）が要るので入れていない。必要ならリポジトリの Secrets に置いて足す。
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # pnpm-lock.yaml はコミットしない設定（.gitignore）なので、ロックファイル無しで入れる
+      - run: pnpm install --no-frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm test:lint-rules
+      - run: pnpm typecheck

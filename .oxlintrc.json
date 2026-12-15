@@ -1,15 +1,11 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
 
-  "plugins": [
-    "eslint",
-    "typescript",
-    "react",
-    "react-hooks",
-    "jsx-a11y",
-    "import",
-    "nextjs"
-  ],
+  "plugins": ["eslint", "typescript", "react", "react-hooks", "jsx-a11y", "import", "nextjs"],
+
+  // vte.cx アプリ共通の規則（CLAUDE.md の禁止事項のうち、コードの形で判定できるもの）。中身は lint/vtecx-plugin.mjs
+  // アプリ固有の規則は別のプラグイン（例: lint/app-plugin.mjs）に書いて、ここに足す
+  "jsPlugins": ["./lint/vtecx-plugin.mjs"],
 
   "env": {
     "browser": true,
@@ -40,8 +36,29 @@
     "eslint/no-unused-vars": "off",
     "typescript/no-unused-vars": "warn",
 
-    "react/set-state-in-effect": "off"
+    "react/set-state-in-effect": "off",
+
+    // ── vte.cx 共通の禁止事項（lint/vtecx-plugin.mjs・CLAUDE.md「Lint で止めている禁止事項」）──
+    "vtecx/feed-needs-limit": "error",
+    "vtecx/no-fixed-feed-limit": "error",
+    "vtecx/require-csrf-check": "error",
+    "vtecx/no-vtecxnext-in-client": "error",
+    "vtecx/no-public-secret-env": "error"
   },
+
+  "overrides": [
+    {
+      // lint/ は規則そのものと、そのテストの悪い例（わざと違反を書く）
+      "files": ["lint/**"],
+      "rules": {
+        "vtecx/feed-needs-limit": "off",
+        "vtecx/no-fixed-feed-limit": "off",
+        "vtecx/require-csrf-check": "off",
+        "vtecx/no-vtecxnext-in-client": "off",
+        "vtecx/no-public-secret-env": "off"
+      }
+    }
+  ],
 
   "ignorePatterns": [
     ".next/**",

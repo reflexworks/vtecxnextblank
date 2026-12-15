@@ -32,11 +32,11 @@ Claude Code などの AI ツールが実装時に参照する制約・パター�
 
 - **1回の `put()` にまとめる** — 複数回 `put()` は原子性なし・パフォーマンス低下
 - **親エントリを先頭に配置** — 子より後に親があると `Parent path is required` エラー
-- **PUT 時に `contributor` を引き継ぐ** — `existing.contributor` をコピーしないとアクセス権限が失われる
+- **更新では `contributor` を送らない** — 送らなければ現在の ACL が残る。作成者以外が送ると `is not writeable` で失敗する（framework.md「アクセス制御」）
 
 ### アクセス制御
 
-- **API ルートにロールチェックを実装しない** — フレームワークが担う。`folderacls` と `contributor` で制御する
+- **ACL で表せる制御を API ルートで重ねない** — `folderacls` と `contributor`（項目値 ACL `${項目名}` を含む）で制御する。ACL で表せない細かい範囲（担当範囲・権限の種類など）だけ API ルートで認可する（framework.md「ACL の判定方法と、表現できないこと」）
 - **`/_group/$admin` には `CURD` のみ付与** — `E` をつけると直接アクセスが制限される
 - **ログインユーザー `+` には `CURDE` を付与** — API 経由のみに制限する
 
@@ -44,38 +44,38 @@ Claude Code などの AI ツールが実装時に参照する制約・パター�
 
 - **同一フィールドへの複数パスは `|` で1行にまとめる** — 別行に書くと `Already specified` エラー
 - **フィールド検索には `f` パラメータが必須** — `?f&field-eq-value`
-- **インデックスは既存データに遡及しない** — 設定後に登録・更新したデータのみ有効。既存データは再 PUT が必要
+- **インデックスは既存データに遡及しない** — 追加・変更したら `updateIndex()`（`PUT /d/?_updateindex`）で作り直す（framework.md §7）
 
 ---
 
 ## よくある NG / OK パターン
 
-| NG | OK |
-| --- | --- |
-| `rights: JSON.stringify({...})` | `entity: { field: value }` |
-| フィールドを途中に挿入 | 既存フィールドを保持し末尾に追記 |
-| 複数回 `put()` | 1回の `put()` に `entry` 配列でまとめる |
-| `entry.id.replace('/path/', '')` → `"id,3"` | `entry.id.split(',')[0].replace('/path/', '')` |
-| 同一フィールドを複数行でインデックス設定 | `field:/path1\|/path2` で1行にまとめる |
-| 子エントリを親より前に配置 | 親エントリを配列の先頭に配置 |
-| API ルートでロールチェック実装 | `folderacls` / `contributor` で制御 |
+| NG                                          | OK                                                                 |
+| ------------------------------------------- | ------------------------------------------------------------------ |
+| `rights: JSON.stringify({...})`             | `entity: { field: value }`                                         |
+| フィールドを途中に挿入                      | 既存フィールドを保持し末尾に追記                                   |
+| 複数回 `put()`                              | 1回の `put()` に `entry` 配列でまとめる                            |
+| `entry.id.replace('/path/', '')` → `"id,3"` | `entry.id.split(',')[0].replace('/path/', '')`                     |
+| 同一フィールドを複数行でインデックス設定    | `field:/path1\|/path2` で1行にまとめる                             |
+| 子エントリを親より前に配置                  | 親エントリを配列の先頭に配置                                       |
+| ACL で表せる制御を API ルートで重ねる       | `folderacls` / `contributor` で制御（表せない範囲だけ API で認可） |
 
 ---
 
 ## SDK クイックリファレンス
 
-| メソッド | 戻り値（正常） | 204 | 用途 |
-| --- | --- | --- | --- |
-| `getFeed(uri)` | `VtecxApp.Entry[]` | `null` / `undefined` | 一覧取得（少量・全件） |
-| `getEntry(uri)` | `VtecxApp.Entry` | `null` / `undefined` | 1件取得 |
-| `getPageWithPagination(uri, n)` | `VtecxApp.Entry[]` | `undefined` | ページング一覧 |
-| `put({feed:{entry:[...]}})` | — | — | 登録・更新（複数可） |
-| `uid()` | `string` | — | ログインユーザーの UID |
-| `service()` | `string` | — | ログインユーザーのサービス名 |
-| `whoami()` | `any` | — | ログインユーザーの詳細情報 |
-| `changepass(newpswd, oldpswd?, passresetToken?)` | — | — | パスワード変更 |
-| `loginWithRxid(rxid)` | `StatusMessage` | — | RXID でセッション確立（メールリセットフロー） |
-| `isGroupMember(uri)` | `boolean` | — | グループ所属確認 |
+| メソッド                                         | 戻り値（正常）     | 204                  | 用途                                          |
+| ------------------------------------------------ | ------------------ | -------------------- | --------------------------------------------- |
+| `getFeed(uri)`                                   | `VtecxApp.Entry[]` | `null` / `undefined` | 一覧取得（少量・全件）                        |
+| `getEntry(uri)`                                  | `VtecxApp.Entry`   | `null` / `undefined` | 1件取得                                       |
+| `getPageWithPagination(uri, n)`                  | `VtecxApp.Entry[]` | `undefined`          | ページング一覧                                |
+| `put({feed:{entry:[...]}})`                      | —                  | —                    | 登録・更新（複数可）                          |
+| `uid()`                                          | `string`           | —                    | ログインユーザーの UID                        |
+| `service()`                                      | `string`           | —                    | ログインユーザーのサービス名                  |
+| `whoami()`                                       | `any`              | —                    | ログインユーザーの詳細情報                    |
+| `changepass(newpswd, oldpswd?, passresetToken?)` | —                  | —                    | パスワード変更                                |
+| `loginWithRxid(rxid)`                            | `StatusMessage`    | —                    | RXID でセッション確立（メールリセットフロー） |
+| `isGroupMember(uri)`                             | `boolean`          | —                    | グループ所属確認                              |
 
 エラー時の戻り値: `{ feed: { title: string } }`
 
@@ -85,10 +85,10 @@ Claude Code などの AI ツールが実装時に参照する制約・パター�
 
 ### アカウントの状態
 
-| 状態 | summary 値 | ログイン |
-| --- | --- | --- |
-| 仮登録 | `Interim` | 不可（確認メール未クリック） |
-| 本登録 | `Activated` | 可 |
+| 状態   | summary 値  | ログイン                     |
+| ------ | ----------- | ---------------------------- |
+| 仮登録 | `Interim`   | 不可（確認メール未クリック） |
+| 本登録 | `Activated` | 可                           |
 
 状態は管理画面（https://admin.vte.cx → 該当サービスの「管理画面」→ ユーザー管理）で確認できる。
 
@@ -104,12 +104,12 @@ const email = userEntry?.contributor?.[0]?.email ?? ''   // メールアドレ�
 
 `/_user/{uid}` エントリの主要フィールド:
 
-| フィールド | 内容 |
-| --- | --- |
-| `title` | UID |
-| `subtitle` | ニックネーム |
-| `summary` | `Activated` / `Interim` |
-| `contributor[0].email` | メールアドレス |
+| フィールド             | 内容                    |
+| ---------------------- | ----------------------- |
+| `title`                | UID                     |
+| `subtitle`             | ニックネーム            |
+| `summary`              | `Activated` / `Interim` |
+| `contributor[0].email` | メールアドレス          |
 
 ### パスワード変更の 2 フロー
 
@@ -151,15 +151,15 @@ field#                      暗号化
 /path?f&entity.field-eq-value&l=25
 ```
 
-`f` パラメータ必須。インデックス検索が有効なのは **先頭の検索条件パラメータのみ**（2番目以降はメモリフィルタ）。
+`f` パラメータ必須。1 回の検索で使うインデックスは 1 つで、検索条件の中から**自動で選ばれる**（並び順は問わない）。選ばれなかった条件はメモリでの照合になる。2〜3 項目を組み合わせる検索は複合インデックス（`項目1+項目2:/path`）を使う（framework.md §7）。
 
-| 演算子 | 意味 |
-| --- | --- |
-| `-eq-` / `-ne-` | 完全一致 / 不一致 |
-| `-lt-` / `-le-` | より小さい / 以下 |
-| `-gt-` / `-ge-` | より大きい / 以上 |
-| `-fm-` / `-bm-` | 前方一致 / 後方一致 |
-| `-ft-` | 全文検索（全文インデックス必須） |
+| 演算子          | 意味                             |
+| --------------- | -------------------------------- |
+| `-eq-` / `-ne-` | 完全一致 / 不一致                |
+| `-lt-` / `-le-` | より小さい / 以下                |
+| `-gt-` / `-ge-` | より大きい / 以上                |
+| `-fm-` / `-bm-` | 前方一致 / 後方一致              |
+| `-ft-`          | 全文検索（全文インデックス必須） |
 
 OR 条件: `?f&|field-eq-a&|field-eq-b`
 
@@ -170,10 +170,11 @@ OR 条件: `?f&|field-eq-a&|field-eq-b`
 エイリアスは既存エントリの `link` 配列に `rel="alternate"` を追加して設定します（別エントリは作らない）。
 
 ```typescript
-// 登録（親パスを先頭に配置）
+// 登録（親パスはまだ無いときだけ先頭に置く。更新するエントリには contributor を送らない）
+const parent = await vtecxnext.getEntry(`/path/member/${uid}`)
 await vtecxnext.put({ feed: { entry: [
-  { link: [{ ___rel: 'self', ___href: `/path/member/${uid}` }], contributor },  // 親パス
-  { ...(existing), link: [...existingLinks, { ___rel: 'alternate', ___href: `/path/member/${uid}/${cid}` }] },
+  ...(parent ? [] : [{ link: [{ ___rel: 'self', ___href: `/path/member/${uid}` }], contributor }]),
+  { link: [...existingLinks, { ___rel: 'alternate', ___href: `/path/member/${uid}/${cid}` }], id: existing.id },
 ]}})
 
 // 逆引き検索（エイリアスパスで getFeed → 元エントリが直接返る）
@@ -184,20 +185,20 @@ const uids = (entry.link ?? [])
   .filter(l => l.___rel === 'alternate' && l.___href?.startsWith('/path/member/'))
   .map(l => l.___href.split('/')[3])
 
-// 削除（link 配列から除去して PUT）
-const updated = (entry.link ?? []).filter(l => l.___href !== `/path/member/${uid}/${cid}`)
-await vtecxnext.put({ feed: { entry: [{ ...entry, link: updated }] } })
+// 削除（エイリアスのキーを指定して削除すると、本体は残りエイリアスだけが外れる）
+// link から alternate を除いて put する方法は使わない（最後の 1 つは外れない。framework.md「エイリアス」）
+await vtecxnext.deleteEntry(`/path/member/${uid}/${cid}`)
 ```
 
 ---
 
 ## エラーリファレンス
 
-| エラー | 原因 | 対処 |
-| --- | --- | --- |
-| `Parent path is required` | 親ディレクトリが未登録、または put() で子が親より先 | `folderacls.json` に親パスを追加 / 配列順序を修正 |
-| `Key is required` | エントリに `link` が未設定 | `link: [{ ___rel: 'self', ___href: '/path' }]` を追加 |
-| `403 Forbidden` | 権限なし / セッション切れ | `folderacls` の権限設定を確認 / ログイン画面へ誘導 |
-| `409 Conflict` | `id`（リビジョン）が不一致 | `getEntry` で最新取得し `id` を更新してから再 PUT |
-| `Already specified` | 同一フィールドを複数行でインデックス設定 | `field:/path1\|/path2` で1行にまとめる |
-| `204` | データが存在しない（正常） | `null` / `undefined` チェックで「データなし」として処理 |
+| エラー                    | 原因                                                | 対処                                                    |
+| ------------------------- | --------------------------------------------------- | ------------------------------------------------------- |
+| `Parent path is required` | 親ディレクトリが未登録、または put() で子が親より先 | `folderacls.json` に親パスを追加 / 配列順序を修正       |
+| `Key is required`         | エントリに `link` が未設定                          | `link: [{ ___rel: 'self', ___href: '/path' }]` を追加   |
+| `403 Forbidden`           | 権限なし / セッション切れ                           | `folderacls` の権限設定を確認 / ログイン画面へ誘導      |
+| `409 Conflict`            | `id`（リビジョン）が不一致                          | `getEntry` で最新取得し `id` を更新してから再 PUT       |
+| `Already specified`       | 同一フィールドを複数行でインデックス設定            | `field:/path1\|/path2` で1行にまとめる                  |
+| `204`                     | データが存在しない（正常）                          | `null` / `undefined` チェックで「データなし」として処理 |

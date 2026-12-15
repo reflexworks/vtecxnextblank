@@ -16,7 +16,7 @@ vte.cx BaaS を使った Next.js アプリケーションのスタータープ�
 | リソース                        | URL                                             |
 | ------------------------------- | ----------------------------------------------- |
 | 公式サイト                      | https://vte.cx/                                 |
-| 仕様                    | https://vte.cx/spec.html               |
+| 仕様                            | https://vte.cx/spec.html                        |
 | 公式ブログ                      | https://blog.vte.cx/                            |
 | 公式ガイド（Zenn）              | https://zenn.dev/p/vtecx                        |
 | 管理画面                        | https://admin.vte.cx/index.html                 |
@@ -84,7 +84,7 @@ password: **********                 ← パスワード
 
 ### 3. スキーマ定義（template.xml）
 
-`setup/_settings/template.xml` の `<content>` にエンティティのフィールドを定義する。スキーマ構文・型・制約・インデックス設定の詳細は [docs/vtecx/framework.md](docs/vtecx/framework.md) を参照。
+`setup/_settings/template.xml` の `<content>` にエンティティのフィールドを定義する。スキーマ構文・型・制約・インデックス設定の詳細は [framework.md](node_modules/@vtecx/vtecxdocument/docs/framework.md) を参照。
 
 ```bash
 pnpm upload:template      # template.xml を vte.cx サーバーに反映
@@ -98,7 +98,7 @@ pnpm download:typings     # TypeScript型定義を src/typings/index.d.ts に生
 
 ### 4. 初期データ登録（folderacls.json）
 
-アプリが使用するデータパスとアクセス権限を `setup/_settings/folderacls.json` に定義し、サーバーに登録する。フォーマット・権限設定の詳細は [docs/vtecx/framework.md](docs/vtecx/framework.md) を参照。
+アプリが使用するデータパスとアクセス権限を `setup/_settings/folderacls.json` に定義し、サーバーに登録する。フォーマット・権限設定の詳細は [framework.md](node_modules/@vtecx/vtecxdocument/docs/framework.md) を参照。
 
 ```bash
 pnpm upload:folderacls
@@ -108,7 +108,7 @@ pnpm upload:folderacls
 
 ### 5. メール設定（properties.xml）
 
-`setup/_settings/properties.xml` を編集して `pnpm upload:properties` を実行することで、ユーザー登録メールとパスワードリセットメールが有効になる。設定内容の詳細は [docs/vtecx/framework.md](docs/vtecx/framework.md) を参照。
+`setup/_settings/properties.xml` を編集して `pnpm upload:properties` を実行することで、ユーザー登録メールとパスワードリセットメールが有効になる。設定内容の詳細は [framework.md](node_modules/@vtecx/vtecxdocument/docs/framework.md) を参照。
 
 ```bash
 pnpm upload:properties
@@ -130,7 +130,7 @@ pnpm upload:properties
 
 #### アカウントの状態
 
-登録後のアカウントには **仮登録** と **本登録** の 2 つの状態がある。詳細は [docs/vtecx/framework.md](docs/vtecx/framework.md) を参照。
+登録後のアカウントには **仮登録** と **本登録** の 2 つの状態がある。詳細は [framework.md](node_modules/@vtecx/vtecxdocument/docs/framework.md) を参照。
 
 アカウントの現在の状態は **https://admin.vte.cx → 該当サービスの「管理画面」→ ユーザー管理** から確認できる。
 
@@ -183,3 +183,19 @@ pnpm upload:bigquery        # setup/_settings/bigquery.json をアップロー�
 pnpm upload:firebase        # setup/_settings/firebase.json をアップロード
 pnpm update @vtecx/vtecxdocument  # vte.cx フレームワーク仕様ドキュメントを更新
 ```
+
+---
+
+## AI 開発支援（ハーネス）
+
+AI（Claude Code など）に実装させても vte.cx の約束事を外さないための仕組みを同梱している。
+
+| 仕組み               | 場所                                     | 内容                                                                                                              |
+| -------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 規則の文書           | `CLAUDE.md` / `AGENTS.md` / `CONTEXT.md` | 必ず守ること・実装後の確認手順                                                                                    |
+| Lint 規則            | `lint/vtecx-plugin.mjs`                  | `?f` の件数指定漏れ・固定件数・CSRF チェック漏れ・クライアントでの SDK 読み込み・秘密値の `NEXT_PUBLIC_` を止める |
+| 規則のテスト         | `lint/vtecx-plugin.test.mjs`             | `pnpm test:lint-rules`                                                                                            |
+| Claude Code の hooks | `.claude/`                               | 編集のたびに lint、返答の前に lint・型チェック                                                                    |
+| CI                   | `.github/workflows/check.yml`            | lint・規則のテスト・型チェック                                                                                    |
+
+アプリ固有の規則は `lint/vtecx-plugin.mjs` を直さず、別のプラグインに書いて `.oxlintrc.json` の `jsPlugins` に足す（`CLAUDE.md` 参照）。
