@@ -1,15 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
 
-  "plugins": [
-    "eslint",
-    "typescript",
-    "react",
-    "react-hooks",
-    "jsx-a11y",
-    "import",
-    "nextjs"
-  ],
+  "plugins": ["eslint", "typescript", "react", "react-hooks", "jsx-a11y", "import", "nextjs"],
 
   // vte.cx アプリ共通の規則（CLAUDE.md の禁止事項のうち、コードの形で判定できるもの）。中身は lint/vtecx-plugin.mjs
   // アプリ固有の規則は別のプラグイン（例: lint/app-plugin.mjs）に書いて、ここに足す

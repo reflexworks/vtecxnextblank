@@ -16,7 +16,7 @@ vte.cx BaaS を使った Next.js アプリケーションのスタータープ�
 | リソース                        | URL                                             |
 | ------------------------------- | ----------------------------------------------- |
 | 公式サイト                      | https://vte.cx/                                 |
-| 仕様                    | https://vte.cx/spec.html               |
+| 仕様                            | https://vte.cx/spec.html                        |
 | 公式ブログ                      | https://blog.vte.cx/                            |
 | 公式ガイド（Zenn）              | https://zenn.dev/p/vtecx                        |
 | 管理画面                        | https://admin.vte.cx/index.html                 |
@@ -190,12 +190,12 @@ pnpm update @vtecx/vtecxdocument  # vte.cx フレームワーク仕様ドキュ�
 
 AI（Claude Code など）に実装させても vte.cx の約束事を外さないための仕組みを同梱している。
 
-| 仕組み | 場所 | 内容 |
-| --- | --- | --- |
-| 規則の文書 | `CLAUDE.md` / `AGENTS.md` / `CONTEXT.md` | 必ず守ること・実装後の確認手順 |
-| Lint 規則 | `lint/vtecx-plugin.mjs` | `?f` の件数指定漏れ・固定件数・CSRF チェック漏れ・クライアントでの SDK 読み込み・秘密値の `NEXT_PUBLIC_` を止める |
-| 規則のテスト | `lint/vtecx-plugin.test.mjs` | `pnpm test:lint-rules` |
-| Claude Code の hooks | `.claude/` | 編集のたびに lint、返答の前に lint・型チェック |
-| CI | `.github/workflows/check.yml` | lint・規則のテスト・型チェック |
+| 仕組み               | 場所                                     | 内容                                                                                                              |
+| -------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 規則の文書           | `CLAUDE.md` / `AGENTS.md` / `CONTEXT.md` | 必ず守ること・実装後の確認手順                                                                                    |
+| Lint 規則            | `lint/vtecx-plugin.mjs`                  | `?f` の件数指定漏れ・固定件数・CSRF チェック漏れ・クライアントでの SDK 読み込み・秘密値の `NEXT_PUBLIC_` を止める |
+| 規則のテスト         | `lint/vtecx-plugin.test.mjs`             | `pnpm test:lint-rules`                                                                                            |
+| Claude Code の hooks | `.claude/`                               | 編集のたびに lint、返答の前に lint・型チェック                                                                    |
+| CI                   | `.github/workflows/check.yml`            | lint・規則のテスト・型チェック                                                                                    |
 
 アプリ固有の規則は `lint/vtecx-plugin.mjs` を直さず、別のプラグインに書いて `.oxlintrc.json` の `jsPlugins` に足す（`CLAUDE.md` 参照）。

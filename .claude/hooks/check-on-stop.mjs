@@ -21,7 +21,7 @@ if (input?.stop_hook_active) process.exit(0)
 // 変更のあったファイル（-z: 名前の変更・空白や日本語を含むパスも正しく読む）
 const st = spawnSync('git', ['status', '--porcelain', '-z', '--untracked-files=normal'], {
   cwd: root,
-  encoding: 'utf8',
+  encoding: 'utf8'
 })
 if (st.status !== 0) process.exit(0)
 const changed = []
@@ -51,7 +51,10 @@ if (!existsSync(path.join(binDir, 'oxlint'))) {
 }
 
 // 1. lint
-const lint = spawnSync(path.join(binDir, 'oxlint'), ['--quiet', '.'], { cwd: root, encoding: 'utf8' })
+const lint = spawnSync(path.join(binDir, 'oxlint'), ['--quiet', '.'], {
+  cwd: root,
+  encoding: 'utf8'
+})
 if (lint.status !== 0) {
   fail(
     'pnpm lint にエラーがあります。終える前に直してください（意図した例外なら `// eslint-disable-next-line {プラグイン}/{規則} -- 理由` を理由付きで書く）。',
@@ -75,7 +78,10 @@ if (
         .filter((l) => /not ok|fail|Error|expected|actual|[+-] /.test(l))
         .slice(0, 60)
         .join('\n')
-      fail('lint の規則のテスト（pnpm test:lint-rules）が落ちました。終える前に直してください。', out)
+      fail(
+        'lint の規則のテスト（pnpm test:lint-rules）が落ちました。終える前に直してください。',
+        out
+      )
     }
   }
 }

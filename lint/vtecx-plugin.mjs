@@ -151,13 +151,13 @@ export default {
               context.report({
                 node: arg,
                 message:
-                  'フィードの取得に件数（l=）がありません。既定のページサイズで黙って切れます。件数が限られるマスタは l=*、存在の確認は l=1、一覧はページングにしてください（CLAUDE.md「データの読み書き」）。',
+                  'フィードの取得に件数（l=）がありません。既定のページサイズで黙って切れます。件数が限られるマスタは l=*、存在の確認は l=1、一覧はページングにしてください（CLAUDE.md「データの読み書き」）。'
               })
               return
             }
-          },
+          }
         }
-      },
+      }
     },
 
     /**
@@ -173,7 +173,7 @@ export default {
           if (m && Number(m[1]) >= 500) {
             context.report({
               node,
-              message: `件数を固定した全件取得（l=${m[1]}）は禁止です。累計が件数を超えると黙って欠けます。条件をクエリに積んで l=*、一覧はページングにしてください（CLAUDE.md「データの読み書き」）。`,
+              message: `件数を固定した全件取得（l=${m[1]}）は禁止です。累計が件数を超えると黙って欠けます。条件をクエリに積んで l=*、一覧はページングにしてください（CLAUDE.md「データの読み書き」）。`
             })
           }
         }
@@ -183,9 +183,9 @@ export default {
           },
           TemplateElement(node) {
             check(node, node.value.cooked ?? node.value.raw)
-          },
+          }
         }
-      },
+      }
     },
 
     /**
@@ -205,12 +205,12 @@ export default {
               if (callsAny(h.body, local, names)) continue
               context.report({
                 node: h.node,
-                message: `${h.name} ハンドラが checkXRequestedWith を呼んでいません（CSRF 対策）。共有シークレットで認証する口なら "// eslint-disable-next-line vtecx/require-csrf-check -- 理由" で理由を書いてください。`,
+                message: `${h.name} ハンドラが checkXRequestedWith を呼んでいません（CSRF 対策）。共有シークレットで認証する口なら "// eslint-disable-next-line vtecx/require-csrf-check -- 理由" で理由を書いてください。`
               })
             }
-          },
+          }
         }
-      },
+      }
     },
 
     /**
@@ -234,12 +234,12 @@ export default {
               context.report({
                 node: st,
                 message:
-                  "'use client' のファイルで @vtecx/vtecxnext を読み込まないでください。vtecxnext はサーバ専用です。ブラウザからは browserutil.requestApi で API ルートを呼んでください（型だけなら import type）。",
+                  "'use client' のファイルで @vtecx/vtecxnext を読み込まないでください。vtecxnext はサーバ専用です。ブラウザからは browserutil.requestApi で API ルートを呼んでください（型だけなら import type）。"
               })
             }
-          },
+          }
         }
-      },
+      }
     },
 
     /**
@@ -255,7 +255,7 @@ export default {
           if (!SECRET_ENV_NAME.test(name.slice('NEXT_PUBLIC_'.length))) return
           context.report({
             node,
-            message: `${name} はサーバ専用の値に見えます。NEXT_PUBLIC_ の付いた環境変数はブラウザに配られます。サーバ（API ルート）だけで使い、NEXT_PUBLIC_ を外してください。`,
+            message: `${name} はサーバ専用の値に見えます。NEXT_PUBLIC_ の付いた環境変数はブラウザに配られます。サーバ（API ルート）だけで使い、NEXT_PUBLIC_ を外してください。`
           })
         }
         return {
@@ -273,9 +273,9 @@ export default {
             } else if (node.computed && node.property?.type === 'Literal') {
               check(node, String(node.property.value))
             }
-          },
+          }
         }
-      },
-    },
-  },
+      }
+    }
+  }
 }

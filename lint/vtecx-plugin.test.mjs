@@ -24,15 +24,11 @@ const CASES = [
   [
     'a/feed-no-limit.ts',
     "export const f = (v: any) => v.getFeed('/item?f&item.status-eq-open')\n",
-    ['feed-needs-limit'],
+    ['feed-needs-limit']
   ],
   ['a/feed-all.ts', "export const f = (v: any) => v.getFeed('/item?f&l=*')\n", []],
   ['a/feed-one.ts', "export const f = (v: any) => v.getFeed('/item?f&l=1')\n", []],
-  [
-    'a/feed-expr.ts',
-    'export const f = (v: any, c: string) => v.getFeed(`/item?f&${c}`)\n',
-    [],
-  ],
+  ['a/feed-expr.ts', 'export const f = (v: any, c: string) => v.getFeed(`/item?f&${c}`)\n', []],
 
   // ── no-fixed-feed-limit ──
   ['a/fixed-limit.ts', "export const u = '/item?f&l=1000'\n", ['no-fixed-feed-limit']],
@@ -42,54 +38,50 @@ const CASES = [
   [
     'app/api/a/route.ts',
     'export const POST = async (req: any) => {\n  return new Response(null)\n}\n',
-    ['require-csrf-check'],
+    ['require-csrf-check']
   ],
   [
     'app/api/b/route.ts',
     'export const POST = async (req: any) => {\n  const v: any = req\n  const r = v.checkXRequestedWith()\n  if (r) return r\n  return new Response(null)\n}\n',
-    [],
+    []
   ],
   [
     'app/api/c/route.ts',
     'export const GET = async (req: any) => {\n  return new Response(null)\n}\n',
-    [],
+    []
   ],
   [
     'app/api/d/route.ts',
     'const guard = (v: any) => v.checkXRequestedWith()\nexport async function DELETE(req: any) {\n  guard(req)\n  return new Response(null)\n}\n',
-    [],
+    []
   ],
   [
     'app/api/e/route.ts',
     '// eslint-disable-next-line vtecx/require-csrf-check -- 共有シークレットで認証する Webhook\nexport const POST = async (req: any) => new Response(null)\n',
-    [],
+    []
   ],
 
   // ── no-vtecxnext-in-client ──
   [
     'a/client.tsx',
     "'use client'\nimport { VtecxNext } from '@vtecx/vtecxnext'\nexport const C = () => <div>{String(VtecxNext)}</div>\n",
-    ['no-vtecxnext-in-client'],
+    ['no-vtecxnext-in-client']
   ],
   [
     'a/client-type.tsx',
     "'use client'\nimport type { VtecxNext } from '@vtecx/vtecxnext'\nexport const C = (p: { v?: VtecxNext }) => <div>{String(p.v)}</div>\n",
-    [],
+    []
   ],
-  [
-    'a/server.ts',
-    "import { VtecxNext } from '@vtecx/vtecxnext'\nexport const v = VtecxNext\n",
-    [],
-  ],
+  ['a/server.ts', "import { VtecxNext } from '@vtecx/vtecxnext'\nexport const v = VtecxNext\n", []],
 
   // ── no-public-secret-env ──
   [
     'a/env-secret.ts',
     'export const k = process.env.NEXT_PUBLIC_STRIPE_SECRET_KEY\n',
-    ['no-public-secret-env'],
+    ['no-public-secret-env']
   ],
   ['a/env-site-key.ts', 'export const k = process.env.NEXT_PUBLIC_RECAPTCHA_KEY\n', []],
-  ['a/env-server.ts', 'export const k = process.env.VTECX_APIKEY\n', []],
+  ['a/env-server.ts', 'export const k = process.env.VTECX_APIKEY\n', []]
 ]
 
 /** すべてのサンプルを一時フォルダに置き、oxlint を 1 回だけ回す */
@@ -103,7 +95,7 @@ function lintAll() {
     }
     const r = spawnSync(bin, ['-c', path.join(root, '.oxlintrc.json'), '--format', 'json', dir], {
       cwd: root,
-      encoding: 'utf8',
+      encoding: 'utf8'
     })
     const json = JSON.parse(r.stdout)
     const byFile = new Map()

@@ -19,12 +19,12 @@ OpenAI Codex などの AI エージェントが自動的に読み込むプロジ
 vte.cx BaaS を使った Next.js アプリケーションのスタータープロジェクト。
 ユーザー認証（サインアップ・ログイン・パスワードリセット）が組み込まれており、アプリ固有の機能実装にすぐ取りかかれます。
 
-| 項目 | 内容 |
-| --- | --- |
-| バックエンド | vte.cx（BaaS） |
-| フロントエンド | Next.js + TypeScript + MUI |
-| SDK | `@vtecx/vtecxnext`（サーバーサイド API） |
-| パッケージマネージャ | pnpm |
+| 項目                 | 内容                                     |
+| -------------------- | ---------------------------------------- |
+| バックエンド         | vte.cx（BaaS）                           |
+| フロントエンド       | Next.js + TypeScript + MUI               |
+| SDK                  | `@vtecx/vtecxnext`（サーバーサイド API） |
+| パッケージマネージャ | pnpm                                     |
 
 ---
 
@@ -91,15 +91,15 @@ node_modules/@vtecx/vtecxdocument/docs/  ← vte.cx フレームワーク仕様�
 
 ## よくある NG / OK パターン
 
-| NG | OK |
-| --- | --- |
-| `rights: JSON.stringify({...})` | `entity: { field: value }` |
-| フィールドを途中に挿入 | 既存フィールドを保持し末尾に追記 |
-| 複数回 `put()` | 1回の `put()` に `entry` 配列でまとめる |
-| `entry.id.replace('/path/', '')` → `"id,3"` | `entry.id.split(',')[0].replace('/path/', '')` |
-| 同一フィールドを複数行でインデックス設定 | `field:/path1\|/path2` で1行にまとめる |
-| 子エントリを親より前に配置 | 親エントリを配列の先頭に配置 |
-| ACL で表せる制御を API ルートで重ねる | `folderacls` / `contributor` で制御（表せない範囲だけ API で認可） |
+| NG                                          | OK                                                                 |
+| ------------------------------------------- | ------------------------------------------------------------------ |
+| `rights: JSON.stringify({...})`             | `entity: { field: value }`                                         |
+| フィールドを途中に挿入                      | 既存フィールドを保持し末尾に追記                                   |
+| 複数回 `put()`                              | 1回の `put()` に `entry` 配列でまとめる                            |
+| `entry.id.replace('/path/', '')` → `"id,3"` | `entry.id.split(',')[0].replace('/path/', '')`                     |
+| 同一フィールドを複数行でインデックス設定    | `field:/path1\|/path2` で1行にまとめる                             |
+| 子エントリを親より前に配置                  | 親エントリを配列の先頭に配置                                       |
+| ACL で表せる制御を API ルートで重ねる       | `folderacls` / `contributor` で制御（表せない範囲だけ API で認可） |
 
 ---
 

@@ -10,12 +10,12 @@ Claude Code が自動的に読み込むオーケストレーターです。
 vte.cx BaaS を使った Next.js アプリケーションのスタータープロジェクト。
 ユーザー認証（サインアップ・ログイン・パスワードリセット）が組み込まれており、アプリ固有の機能実装にすぐ取りかかれます。
 
-| 項目 | 内容 |
-| --- | --- |
-| バックエンド | vte.cx（BaaS） |
-| フロントエンド | Next.js + TypeScript + MUI |
-| SDK | `@vtecx/vtecxnext`（サーバーサイド API） |
-| パッケージマネージャ | pnpm |
+| 項目                 | 内容                                     |
+| -------------------- | ---------------------------------------- |
+| バックエンド         | vte.cx（BaaS）                           |
+| フロントエンド       | Next.js + TypeScript + MUI               |
+| SDK                  | `@vtecx/vtecxnext`（サーバーサイド API） |
+| パッケージマネージャ | pnpm                                     |
 
 ---
 
@@ -84,8 +84,8 @@ node_modules/@vtecx/vtecxdocument/docs/  ← vte.cx フレームワーク仕様�
 
 7. **書き込み系の API ルート（POST・PUT・DELETE・PATCH）は `checkXRequestedWith` を呼ぶ**（CSRF 対策）。
 8. **ACL で表せる制御は ACL（`folderacls`・`contributor`・項目値 ACL `${項目名}`）で行い、API ルートで重ねない。** 表せない範囲（担当範囲・権限の種類など）だけ API ルートで認可する。そのときは、
-    - **書き込み先そのもの**（送られたエントリの self・`alternate`・`id`）を確かめる。クエリだけを確かめて、本文が別の場所を指していたら素通しになる。
-    - クライアントが送った値（事業コード・ユーザーの ID など）を権限の根拠にしない。
+   - **書き込み先そのもの**（送られたエントリの self・`alternate`・`id`）を確かめる。クエリだけを確かめて、本文が別の場所を指していたら素通しになる。
+   - クライアントが送った値（事業コード・ユーザーの ID など）を権限の根拠にしない。
 9. **受け取った本文をそのまま `put` しない。** 書き込み先（`link`・`id`）はサーバで決め、`contributor`（公開範囲を広げられる）と `id` の `?_delete`（削除になる）を取り除く。
 10. **新しく作るフォルダには必ず `contributor` を付ける。** 付け忘れると、さかのぼって一番近い ACL 付きの祖先の ACL が効く（上位が広く開いていれば、そのまま公開される）。
 11. **`@vtecx/vtecxnext` はサーバ専用。** `'use client'` のファイルで読み込まない。サーバ専用の値（API キー・シークレット）に `NEXT_PUBLIC_` を付けない。
@@ -102,13 +102,13 @@ node_modules/@vtecx/vtecxdocument/docs/  ← vte.cx フレームワーク仕様�
 規則は oxlint の JS プラグイン（**アルファ版**）。oxlint を上げたら `pnpm test:lint-rules` を回す。
 規則のテスト（`lint/vtecx-plugin.test.mjs`）は本物の oxlint をサンプルにかけ、悪い例で止まり良い例で止まらないことを見る。
 
-| 規則 | 止めるもの | 根拠 |
-| --- | --- | --- |
-| `vtecx/feed-needs-limit` | `getFeed` に直接書いた `?f` に `l=` が無い（後ろに式が続くものは見ない） | 上の 1 |
-| `vtecx/no-fixed-feed-limit` | URL の `l=500` 以上の固定件数 | 上の 2 |
-| `vtecx/require-csrf-check` | `app/api/**/route.ts` の書き込み系ハンドラが `checkXRequestedWith` を呼ばない | 上の 7 |
-| `vtecx/no-vtecxnext-in-client` | `'use client'` のファイルでの `@vtecx/vtecxnext` の読み込み（`import type` は可） | 上の 11 |
-| `vtecx/no-public-secret-env` | `process.env.NEXT_PUBLIC_*` で名前に SECRET・APIKEY・TOKEN・PASSWORD などを含むもの | 上の 11 |
+| 規則                           | 止めるもの                                                                          | 根拠    |
+| ------------------------------ | ----------------------------------------------------------------------------------- | ------- |
+| `vtecx/feed-needs-limit`       | `getFeed` に直接書いた `?f` に `l=` が無い（後ろに式が続くものは見ない）            | 上の 1  |
+| `vtecx/no-fixed-feed-limit`    | URL の `l=500` 以上の固定件数                                                       | 上の 2  |
+| `vtecx/require-csrf-check`     | `app/api/**/route.ts` の書き込み系ハンドラが `checkXRequestedWith` を呼ばない       | 上の 7  |
+| `vtecx/no-vtecxnext-in-client` | `'use client'` のファイルでの `@vtecx/vtecxnext` の読み込み（`import type` は可）   | 上の 11 |
+| `vtecx/no-public-secret-env`   | `process.env.NEXT_PUBLIC_*` で名前に SECRET・APIKEY・TOKEN・PASSWORD などを含むもの | 上の 11 |
 
 **アプリ固有の禁止事項は、`lint/vtecx-plugin.mjs` を直さず別のプラグイン（例: `lint/app-plugin.mjs`）に書く。** `.oxlintrc.json` の `jsPlugins` に足し、悪い例・良い例のテストを書いて、この表と同じ形の表を足す。
 書いた文章の規則のうち、コードの形で判定できるものは lint にする（文章だけの規則は、AI も人も読み落とせば素通りする）。
@@ -127,14 +127,14 @@ node_modules/@vtecx/vtecxdocument/docs/  ← vte.cx フレームワーク仕様�
 
 ### A. 機械的な確認
 
-| 確認 | コマンド | 判定 |
-| --- | --- | --- |
-| 型 | `pnpm typecheck` | **0 件** |
-| Lint | `pnpm lint` | **error 0 件**・warning を増やさない |
-| 規則のテスト | `pnpm test:lint-rules`（`lint/` を変えたとき） | すべて成功 |
-| 整形 | `npx prettier --check <変更したファイル>` | 触ったファイルは整形済み（触っていないファイルは整形しない） |
-| ビルド | `pnpm build` | 終了コード 0 |
-| バッチ | `src/batchjob` を変えたら `pnpm typecheck:batch` | 0 件 |
+| 確認         | コマンド                                         | 判定                                                         |
+| ------------ | ------------------------------------------------ | ------------------------------------------------------------ |
+| 型           | `pnpm typecheck`                                 | **0 件**                                                     |
+| Lint         | `pnpm lint`                                      | **error 0 件**・warning を増やさない                         |
+| 規則のテスト | `pnpm test:lint-rules`（`lint/` を変えたとき）   | すべて成功                                                   |
+| 整形         | `npx prettier --check <変更したファイル>`        | 触ったファイルは整形済み（触っていないファイルは整形しない） |
+| ビルド       | `pnpm build`                                     | 終了コード 0                                                 |
+| バッチ       | `src/batchjob` を変えたら `pnpm typecheck:batch` | 0 件                                                         |
 
 判定は「変更前と同じ」ではなく **0 件**にする。既存の失敗を許すと、壊れたまま残り続ける。
 
