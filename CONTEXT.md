@@ -32,11 +32,11 @@ Claude Code などの AI ツールが実装時に参照する制約・パター�
 
 - **1回の `put()` にまとめる** — 複数回 `put()` は原子性なし・パフォーマンス低下
 - **親エントリを先頭に配置** — 子より後に親があると `Parent path is required` エラー
-- **PUT 時に `contributor` を引き継ぐ** — `existing.contributor` をコピーしないとアクセス権限が失われる
+- **更新では `contributor` を送らない** — 送らなければ現在の ACL が残る。作成者以外が送ると `is not writeable` で失敗する（framework.md「アクセス制御」）
 
 ### アクセス制御
 
-- **API ルートにロールチェックを実装しない** — フレームワークが担う。`folderacls` と `contributor` で制御する
+- **ACL で表せる制御を API ルートで重ねない** — `folderacls` と `contributor`（項目値 ACL `${項目名}` を含む）で制御する。ACL で表せない細かい範囲（担当範囲・権限の種類など）だけ API ルートで認可する（framework.md「ACL の判定方法と、表現できないこと」）
 - **`/_group/$admin` には `CURD` のみ付与** — `E` をつけると直接アクセスが制限される
 - **ログインユーザー `+` には `CURDE` を付与** — API 経由のみに制限する
 
@@ -44,7 +44,7 @@ Claude Code などの AI ツールが実装時に参照する制約・パター�
 
 - **同一フィールドへの複数パスは `|` で1行にまとめる** — 別行に書くと `Already specified` エラー
 - **フィールド検索には `f` パラメータが必須** — `?f&field-eq-value`
-- **インデックスは既存データに遡及しない** — 設定後に登録・更新したデータのみ有効。既存データは再 PUT が必要
+- **インデックスは既存データに遡及しない** — 追加・変更したら `updateIndex()`（`PUT /d/?_updateindex`）で作り直す（framework.md §7）
 
 ---
 
@@ -58,7 +58,7 @@ Claude Code などの AI ツールが実装時に参照する制約・パター�
 | `entry.id.replace('/path/', '')` → `"id,3"` | `entry.id.split(',')[0].replace('/path/', '')` |
 | 同一フィールドを複数行でインデックス設定 | `field:/path1\|/path2` で1行にまとめる |
 | 子エントリを親より前に配置 | 親エントリを配列の先頭に配置 |
-| API ルートでロールチェック実装 | `folderacls` / `contributor` で制御 |
+| ACL で表せる制御を API ルートで重ねる | `folderacls` / `contributor` で制御（表せない範囲だけ API で認可） |
 
 ---
 
@@ -151,7 +151,7 @@ field#                      暗号化
 /path?f&entity.field-eq-value&l=25
 ```
 
-`f` パラメータ必須。インデックス検索が有効なのは **先頭の検索条件パラメータのみ**（2番目以降はメモリフィルタ）。
+`f` パラメータ必須。1 回の検索で使うインデックスは 1 つで、検索条件の中から**自動で選ばれる**（並び順は問わない）。選ばれなかった条件はメモリでの照合になる。2〜3 項目を組み合わせる検索は複合インデックス（`項目1+項目2:/path`）を使う（framework.md §7）。
 
 | 演算子 | 意味 |
 | --- | --- |
@@ -170,10 +170,11 @@ OR 条件: `?f&|field-eq-a&|field-eq-b`
 エイリアスは既存エントリの `link` 配列に `rel="alternate"` を追加して設定します（別エントリは作らない）。
 
 ```typescript
-// 登録（親パスを先頭に配置）
+// 登録（親パスはまだ無いときだけ先頭に置く。更新するエントリには contributor を送らない）
+const parent = await vtecxnext.getEntry(`/path/member/${uid}`)
 await vtecxnext.put({ feed: { entry: [
-  { link: [{ ___rel: 'self', ___href: `/path/member/${uid}` }], contributor },  // 親パス
-  { ...(existing), link: [...existingLinks, { ___rel: 'alternate', ___href: `/path/member/${uid}/${cid}` }] },
+  ...(parent ? [] : [{ link: [{ ___rel: 'self', ___href: `/path/member/${uid}` }], contributor }]),
+  { link: [...existingLinks, { ___rel: 'alternate', ___href: `/path/member/${uid}/${cid}` }], id: existing.id },
 ]}})
 
 // 逆引き検索（エイリアスパスで getFeed → 元エントリが直接返る）
@@ -184,9 +185,9 @@ const uids = (entry.link ?? [])
   .filter(l => l.___rel === 'alternate' && l.___href?.startsWith('/path/member/'))
   .map(l => l.___href.split('/')[3])
 
-// 削除（link 配列から除去して PUT）
-const updated = (entry.link ?? []).filter(l => l.___href !== `/path/member/${uid}/${cid}`)
-await vtecxnext.put({ feed: { entry: [{ ...entry, link: updated }] } })
+// 削除（エイリアスのキーを指定して削除すると、本体は残りエイリアスだけが外れる）
+// link から alternate を除いて put する方法は使わない（最後の 1 つは外れない。framework.md「エイリアス」）
+await vtecxnext.deleteEntry(`/path/member/${uid}/${cid}`)
 ```
 
 ---
