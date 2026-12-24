@@ -28,7 +28,7 @@ export const POST = async (req: NextRequest): Promise<Response> => {
     const rxid: string = vtecxnext.getParameter('_RXID') ?? ''
     if (rxid) {
       // メールリセットフロー: RXID でログイン
-      console.log(`[api changepass] vtecxnext.loginWithRxid start. rxid=${rxid}`)
+      console.log(`[api changepass] vtecxnext.loginWithRxid start.`)
       const statusMessage = await vtecxnext.loginWithRxid(rxid)
       console.log(`[api changepass] statusMessage = ${JSON.stringify(statusMessage)}`)
     } else if (!data.oldpswd) {

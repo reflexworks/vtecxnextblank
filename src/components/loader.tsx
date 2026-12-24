@@ -10,8 +10,23 @@ const Loader = ({ children }: any) => {
     <>
       {children}
       {loader && (
-        <Box position={'fixed'} top={0} left={0} width={'100%'} height={'1000px'} zIndex={10000}>
-          <Box position={'fixed'} top={'50%'} left={'50%'}>
+        <Box
+          sx={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            width: '100%',
+            height: '1000px',
+            zIndex: 10000
+          }}
+        >
+          <Box
+            sx={{
+              position: 'fixed',
+              top: '50%',
+              left: '50%'
+            }}
+          >
             <CircularProgress />
           </Box>
         </Box>

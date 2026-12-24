@@ -1,14 +1,14 @@
 allowBuilds:
   unrs-resolver: false
 minimumReleaseAgeExclude:
-  - '@mui/core-downloads-tracker@9.4.0'
-  - '@mui/icons-material@9.4.0'
-  - '@mui/material@9.4.0'
-  - '@mui/private-theming@9.4.0'
-  - '@mui/styled-engine@9.4.0'
-  - '@mui/system@9.4.0'
-  - '@mui/types@9.4.0'
-  - '@mui/utils@9.4.0'
+  - '@mui/core-downloads-tracker@9.6.0'
+  - '@mui/icons-material@9.6.0'
+  - '@mui/material@9.6.0'
+  - '@mui/private-theming@9.6.0'
+  - '@mui/styled-engine@9.6.0'
+  - '@mui/system@9.6.0'
+  - '@mui/types@9.6.0'
+  - '@mui/utils@9.6.0'
   - '@rspack/binding-darwin-arm64@2.2.1 || 2.2.3'
   - '@rspack/binding-darwin-x64@2.2.1 || 2.2.3'
   - '@rspack/binding-linux-arm64-gnu@2.2.1 || 2.2.3'
