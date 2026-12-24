@@ -10,9 +10,13 @@ import { useRouter } from 'next/navigation'
 import { handleErrorProps } from '@/utils/browserutil'
 import React from 'react'
 import constant from '@/constants'
+import ErrorMessage from '@/components/errormessage'
 import VtecxApp from '@/typings'
 import { useReCaptcha } from 'next-recaptcha-v3'
 import { email_regex } from '@/utils/checkutil'
+
+const failedMessage =
+  'メール送信に失敗しました。入力されたメールアドレスが合っているかご確認お願いします。'
 
 /**
  * パスワード再設定用画面のページ関数
@@ -27,26 +31,32 @@ const Main = () => {
   const { setLoader } = useLoader()
 
   const [check_email, setCheckEmail] = React.useState<any>(true)
-  const [_error, setError] = React.useState<any>()
+  const [error, setError] = React.useState<any>()
 
   const sendPassResetMail = async () => {
-    // reCAPTCHAトークンを取得
+    if (!loaded) {
+      setError({
+        message: 'reCAPTCHAを読み込めていません。少し待ってから、もう一度お試しください。'
+      })
+      return
+    }
+    setError(undefined)
     setLoader(true)
-    if (loaded) {
+    try {
+      // reCAPTCHAトークンを取得
       const reCaptchaToken = executeRecaptcha ? await executeRecaptcha('passreset') : ''
       const res: VtecxApp.Feed | handleErrorProps | undefined = await changePassword(
         email,
         reCaptchaToken
       )
-      if (res) {
-        if ('feed' in res) {
-          router.push('/forgot-password/complete')
-        } else if ('error' in res) {
-          res.error.message =
-            'メール送信に失敗しました。入力されたメールアドレスが合っているかご確認お願いします。'
-          setError(res.error)
-        }
+      if (res && 'feed' in res) {
+        router.push('/forgot-password/complete')
+      } else {
+        setError({ message: failedMessage })
       }
+    } catch (e) {
+      console.error(e)
+      setError({ message: failedMessage })
     }
     setLoader(false)
   }
@@ -65,6 +75,8 @@ const Main = () => {
                   {'パスワードの再設定'}
                 </Typography>
               </Box>
+
+              <ErrorMessage message={error?.message} />
 
               <Box>
                 <FormControl fullWidth variant="outlined">

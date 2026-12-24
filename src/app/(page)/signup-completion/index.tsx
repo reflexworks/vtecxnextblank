@@ -15,16 +15,21 @@ const Main = () => {
   const searchParams = useSearchParams()
   const rxid: string = searchParams.get('_RXID') ?? ''
 
-  const [loading, setLoading] = React.useState(true)
-  const [error, setError] = React.useState<boolean>(false)
+  const [loading, setLoading] = React.useState(!!rxid)
+  const [error, setError] = React.useState<boolean>(!rxid)
   React.useEffect(() => {
     if (rxid) {
-      loginWithRxid(rxid).then((res: string | undefined) => {
-        setLoading(false)
-        if (!res) {
+      loginWithRxid(rxid)
+        .then((res: string | undefined) => {
+          setError(!res)
+        })
+        .catch((e) => {
+          console.error('[signup-completion] loginWithRxid failed.', e)
           setError(true)
-        }
-      })
+        })
+        .finally(() => {
+          setLoading(false)
+        })
     }
   }, [rxid])
 
@@ -69,7 +74,7 @@ const Main = () => {
                         marginBottom: 5
                       }}
                     >
-                      もう一度アカウント登録をやり直してください。
+                      もう一度アカウント登録をやり直してください。すでに登録が完了している場合は、ログインしてください。
                     </Typography>
                     <Link href={'/signup'}>
                       <Typography variant="caption">アカウント登録を行う</Typography>

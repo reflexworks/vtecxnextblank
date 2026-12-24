@@ -19,6 +19,7 @@ import { changePassword } from './fetcher'
 import { VisibilityOff, Visibility } from '@mui/icons-material'
 import { password_regexp } from '@/utils/checkutil'
 import constant from '@/constants'
+import ErrorMessage from '@/components/errormessage'
 
 const Main = () => {
   const router = useRouter()
@@ -35,6 +36,7 @@ const Main = () => {
 
   const handleChangePass = async () => {
     if (!oldPassword || !password) return
+    setError(undefined)
     const res: VtecxApp.Feed | handleErrorProps | undefined = await changePassword(
       oldPassword,
       password
@@ -83,13 +85,7 @@ const Main = () => {
               </Typography>
             </Box>
 
-            {error?.message && (
-              <Box>
-                <Typography color="error" variant="body2">
-                  {error.message}
-                </Typography>
-              </Box>
-            )}
+            <ErrorMessage message={error?.message} />
 
             <Box>
               <TextField

@@ -11,8 +11,11 @@ import { useRouter } from 'next/navigation'
 import { handleErrorProps } from '@/utils/browserutil'
 import React from 'react'
 import constant from '@/constants'
+import ErrorMessage from '@/components/errormessage'
 import VtecxApp from '@/typings'
 import { useReCaptcha } from 'next-recaptcha-v3'
+
+const failedMessage = 'ログイン処理に失敗しました。時間をおいて、もう一度お試しください。'
 
 /**
  * ページ関数
@@ -25,14 +28,20 @@ const Main = () => {
   const router = useRouter()
   const { loader, setLoader } = useLoader()
 
-  const [_error, setError] = React.useState<any>()
+  const [error, setError] = React.useState<any>()
 
   const { loaded, executeRecaptcha } = useReCaptcha()
 
   const handleClickLogin = async () => {
     //console.log(`[handleClickLogin start] username=${username}, pass=${pswrd}`)
     // if the component is not mounted ye
-    if (!loaded || loader) {
+    if (loader) {
+      return
+    }
+    if (!loaded) {
+      setError({
+        message: 'reCAPTCHAを読み込めていません。少し待ってから、もう一度お試しください。'
+      })
       return
     }
     setError(undefined)
@@ -52,11 +61,16 @@ const Main = () => {
         if (typeof retStr === 'string') {
           router.push('/')
         } else if ('error' in retStr) {
-          setError(retStr.error)
+          const { status, message } = retStr.error
+          // 401・403 以外は、画面に出せるメッセージが入っていない
+          setError({
+            message: status === 401 || status === 403 ? message : failedMessage
+          })
         }
       }
     } catch (e) {
       console.error(e)
+      setError({ message: failedMessage })
     }
     setLoader(false)
     //console.log(`[handleClickLogin end ${retStr}]`)
@@ -76,6 +90,8 @@ const Main = () => {
                   ログイン
                 </Typography>
               </Box>
+
+              <ErrorMessage message={error?.message} />
               <Box>
                 <FormControl fullWidth variant="outlined">
                   <TextField
