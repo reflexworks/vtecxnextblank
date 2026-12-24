@@ -10,7 +10,7 @@ import * as apiutil from '@/utils/apiutil'
  * @returns レスポンス
  */
 export const POST = async (req: NextRequest): Promise<Response> => {
-  console.log(`[api adduser] start. url=${req.url}`)
+  console.log(`[api adduser] start.`)
 
   try {
     const vtecxnext = new VtecxNext(req)

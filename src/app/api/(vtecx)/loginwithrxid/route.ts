@@ -6,7 +6,7 @@ import { VtecxNext, VtecxNextError } from '@vtecx/vtecxnext'
  * @param req リクエスト
  * @returns レスポンス
  */
-export const GET = async (req:NextRequest):Promise<Response> => {
+export const GET = async (req: NextRequest): Promise<Response> => {
   console.log(`[api loginwithrxid] start. x-requested-with=${req.headers.get('x-requested-with')}`)
 
   const vtecxnext = new VtecxNext(req)
@@ -17,11 +17,11 @@ export const GET = async (req:NextRequest):Promise<Response> => {
     return result
   }
   // ログインチェック
-  let resStatus:number
-  let resMessage:string
+  let resStatus: number
+  let resMessage: string
   try {
     console.log(`[api loginwithrxid] start.`)
-    const rxid:string = vtecxnext.getParameter('rxid') ?? ''
+    const rxid: string = vtecxnext.getParameter('rxid') ?? ''
     const statusMessage = await vtecxnext.loginWithRxid(rxid)
     resMessage = statusMessage.message
     resStatus = statusMessage.status
@@ -36,8 +36,9 @@ export const GET = async (req:NextRequest):Promise<Response> => {
       resMessage = 'Error occured.'
     }
   }
-  const feed = {'feed' : {'title' : resStatus+' '+resMessage}}
+  const feed = { feed: { title: resStatus + ' ' + resMessage } }
 
   console.log('[api loginwithrxid] end.')
-  return vtecxnext.response(200, feed)
+  // loginWithRxid は失敗しても例外にならないので、ステータスをそのまま返す
+  return vtecxnext.response(resStatus, feed)
 }

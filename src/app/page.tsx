@@ -1,8 +1,7 @@
 'use client'
 
 import Loader from '@/components/loader'
-import { Button, Typography } from '@mui/material'
-import Grid from '@mui/material/Grid2'
+import { Box, Button, Grid, Stack, Typography } from '@mui/material'
 import Link from 'next/link'
 import React, { useEffect, useState } from 'react'
 import * as browserutil from '@/utils/browserutil'
@@ -51,54 +50,63 @@ const HomePage = () => {
   return (
     <Loader>
       <div style={{ marginTop: '100px' }}>
-        <Grid container direction="column" justifyContent="center" alignItems="center" spacing={4}>
-          <Grid size={{ xs: 12, md: 5 }} textAlign="center">
-            <Typography variant="h2" gutterBottom>
-              Hello vte.cx!!
-            </Typography>
-            {serviceName && (
-              <Typography variant="body2">サービス名：{serviceName}</Typography>
-            )}
-          </Grid>
+        <Grid container spacing={4} sx={{ justifyContent: 'center' }}>
+          <Grid size={{ xs: 12, md: 5 }}>
+            <Stack spacing={4}>
+              <Box sx={{ textAlign: 'center' }}>
+                <Typography variant="h2" gutterBottom>
+                  Hello vte.cx!!
+                </Typography>
+                {serviceName && <Typography variant="body2">サービス名：{serviceName}</Typography>}
+              </Box>
 
-          {whoami && (
-            <Grid size={{ xs: 12, md: 5 }} textAlign="center">
-              <Typography variant="body1" gutterBottom>
-                ログイン中です
-              </Typography>
-              <Typography variant="body2">UID：{whoami.uid}</Typography>
-              <Typography variant="body2" gutterBottom>
-                メールアドレス：{whoami.email}
-              </Typography>
-              <Grid container justifyContent="center" spacing={2} mt={1}>
-                <Grid>
-                  <Link href="/account/change-password">
-                    <Button variant="outlined" size="small">
-                      パスワードを変更する
+              {whoami && (
+                <Box sx={{ textAlign: 'center' }}>
+                  <Typography variant="body1" gutterBottom>
+                    ログイン中です
+                  </Typography>
+                  <Typography variant="body2">UID：{whoami.uid}</Typography>
+                  <Typography variant="body2" gutterBottom>
+                    メールアドレス：{whoami.email}
+                  </Typography>
+                  <Grid
+                    container
+                    spacing={2}
+                    sx={{
+                      justifyContent: 'center',
+                      mt: 1
+                    }}
+                  >
+                    <Grid>
+                      <Link href="/account/change-password">
+                        <Button variant="outlined" size="small">
+                          パスワードを変更する
+                        </Button>
+                      </Link>
+                    </Grid>
+                    <Grid>
+                      <Button variant="outlined" size="small" color="error" onClick={handleLogout}>
+                        ログアウト
+                      </Button>
+                    </Grid>
+                  </Grid>
+                </Box>
+              )}
+
+              {whoami === null && (
+                <Box sx={{ textAlign: 'center' }}>
+                  <Typography variant="body1" gutterBottom>
+                    ログインしていません
+                  </Typography>
+                  <Link href="/login">
+                    <Button variant="contained" size="small">
+                      ログイン
                     </Button>
                   </Link>
-                </Grid>
-                <Grid>
-                  <Button variant="outlined" size="small" color="error" onClick={handleLogout}>
-                    ログアウト
-                  </Button>
-                </Grid>
-              </Grid>
-            </Grid>
-          )}
-
-          {whoami === null && (
-            <Grid size={{ xs: 12, md: 5 }} textAlign="center">
-              <Typography variant="body1" gutterBottom>
-                ログインしていません
-              </Typography>
-              <Link href="/login">
-                <Button variant="contained" size="small">
-                  ログイン
-                </Button>
-              </Link>
-            </Grid>
-          )}
+                </Box>
+              )}
+            </Stack>
+          </Grid>
         </Grid>
       </div>
     </Loader>

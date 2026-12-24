@@ -11,7 +11,7 @@ import { PassReset } from '@/typings/apiarguments'
  * @returns レスポンス
  */
 export const POST = async (req: NextRequest): Promise<Response> => {
-  console.log(`[api passreset] start. url=${req.url}`)
+  console.log(`[api passreset] start.`)
 
   try {
     const vtecxnext = new VtecxNext(req)
