@@ -7,7 +7,12 @@ export const metadata: Metadata = {
 
 const MainLayout = ({ children }: any) => {
   return (
-    <Box paddingLeft={3} paddingRight={3}>
+    <Box
+      sx={{
+        paddingLeft: 3,
+        paddingRight: 3
+      }}
+    >
       {children}
     </Box>
   )

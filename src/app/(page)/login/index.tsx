@@ -3,8 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { getAuthToken } from '@vtecx/vtecxauth'
-import { Button, FormControl, TextField, Typography } from '@mui/material'
-import Grid from '@mui/material/Grid2'
+import { Box, Button, FormControl, Grid, Stack, TextField, Typography } from '@mui/material'
 import { grey } from '@mui/material/colors'
 import { login } from './fetcher'
 import useLoader from '@/hooks/useLoader'
@@ -66,66 +65,70 @@ const Main = () => {
   return (
     <>
       <div style={{ marginTop: '100px' }}>
-        <Grid container direction="column" justifyContent="center" alignItems="center" spacing={4}>
-          <Grid size={{ xs: 12, md: 5 }} textAlign={'center'}>
-            <Typography variant="h5" gutterBottom component={'div'}>
-              {constant.app_name}
-            </Typography>
-            <Typography variant="h5" gutterBottom>
-              ログイン
-            </Typography>
-          </Grid>
+        <Grid container spacing={4} sx={{ justifyContent: 'center' }}>
           <Grid size={{ xs: 12, md: 5 }}>
-            <FormControl fullWidth variant="outlined">
-              <TextField
-                type=""
-                label="アカウントID"
-                size="small"
-                value={username}
-                onChange={(event) => setUsername(event.target.value)}
-                slotProps={{
-                  inputLabel: {
-                    shrink: true
-                  }
-                }}
-              />
-            </FormControl>
-          </Grid>
-          <Grid size={{ xs: 12, md: 5 }}>
-            <FormControl fullWidth variant="outlined">
-              <TextField
-                type="password"
-                label="パスワード"
-                size="small"
-                value={pswrd}
-                onChange={(event) => setPswrd(event.target.value)}
-                slotProps={{
-                  inputLabel: {
-                    shrink: true
-                  }
-                }}
-              />
-            </FormControl>
-          </Grid>
-          <Grid size={{ xs: 12, md: 5 }}>
-            <FormControl fullWidth variant="outlined">
-              <Button variant="contained" size="small" onClick={handleClickLogin}>
-                ログイン
-              </Button>
-            </FormControl>
-            <Typography variant="caption" color={grey[500]}>
-              This site is protected by reCAPTCHA.
-            </Typography>
-          </Grid>
-          <Grid size={{ xs: 12, md: 5 }} textAlign={'center'}>
-            <Link href={'/signup'}>
-              <Typography variant="caption">新規登録はこちら</Typography>
-            </Link>
-          </Grid>
-          <Grid size={{ xs: 12, md: 5 }} textAlign={'center'}>
-            <Link href={'/forgot-password'}>
-              <Typography variant="caption">パスワードをお忘れの方はこちら</Typography>
-            </Link>
+            <Stack spacing={4}>
+              <Box sx={{ textAlign: 'center' }}>
+                <Typography variant="h5" gutterBottom component={'div'}>
+                  {constant.app_name}
+                </Typography>
+                <Typography variant="h5" gutterBottom>
+                  ログイン
+                </Typography>
+              </Box>
+              <Box>
+                <FormControl fullWidth variant="outlined">
+                  <TextField
+                    type=""
+                    label="アカウントID"
+                    size="small"
+                    value={username}
+                    onChange={(event) => setUsername(event.target.value)}
+                    slotProps={{
+                      inputLabel: {
+                        shrink: true
+                      }
+                    }}
+                  />
+                </FormControl>
+              </Box>
+              <Box>
+                <FormControl fullWidth variant="outlined">
+                  <TextField
+                    type="password"
+                    label="パスワード"
+                    size="small"
+                    value={pswrd}
+                    onChange={(event) => setPswrd(event.target.value)}
+                    slotProps={{
+                      inputLabel: {
+                        shrink: true
+                      }
+                    }}
+                  />
+                </FormControl>
+              </Box>
+              <Box>
+                <FormControl fullWidth variant="outlined">
+                  <Button variant="contained" size="small" onClick={handleClickLogin}>
+                    ログイン
+                  </Button>
+                </FormControl>
+                <Typography variant="caption" sx={{ color: grey[500] }}>
+                  This site is protected by reCAPTCHA.
+                </Typography>
+              </Box>
+              <Box sx={{ textAlign: 'center' }}>
+                <Link href={'/signup'}>
+                  <Typography variant="caption">新規登録はこちら</Typography>
+                </Link>
+              </Box>
+              <Box sx={{ textAlign: 'center' }}>
+                <Link href={'/forgot-password'}>
+                  <Typography variant="caption">パスワードをお忘れの方はこちら</Typography>
+                </Link>
+              </Box>
+            </Stack>
           </Grid>
         </Grid>
       </div>

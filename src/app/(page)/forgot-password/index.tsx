@@ -2,8 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { Button, FormControl, TextField, Typography } from '@mui/material'
-import Grid from '@mui/material/Grid2'
+import { Box, Button, FormControl, Grid, Stack, TextField, Typography } from '@mui/material'
 import { grey } from '@mui/material/colors'
 import { changePassword } from './fetcher'
 import useLoader from '@/hooks/useLoader'
@@ -55,58 +54,62 @@ const Main = () => {
   return (
     <>
       <div style={{ marginTop: '100px' }}>
-        <Grid container direction="column" justifyContent="center" alignItems="center" spacing={4}>
-          <Grid size={{ xs: 12, md: 5 }} textAlign={'center'}>
-            <Typography variant="h5" gutterBottom component={'div'}>
-              {constant.app_name}
-            </Typography>
-            <Typography variant="h5" gutterBottom>
-              {'パスワードの再設定'}
-            </Typography>
-          </Grid>
-
+        <Grid container spacing={4} sx={{ justifyContent: 'center' }}>
           <Grid size={{ xs: 12, md: 5 }}>
-            <FormControl fullWidth variant="outlined">
-              <TextField
-                type="email"
-                label="メールアドレス"
-                size="small"
-                value={email}
-                onChange={(event: any) => {
-                  setCheckEmail(!email_regex.test(event.target.value))
-                  setEmail(event.target.value)
-                }}
-                slotProps={{
-                  inputLabel: {
-                    shrink: true
-                  }
-                }}
-              />
-            </FormControl>
-          </Grid>
+            <Stack spacing={4}>
+              <Box sx={{ textAlign: 'center' }}>
+                <Typography variant="h5" gutterBottom component={'div'}>
+                  {constant.app_name}
+                </Typography>
+                <Typography variant="h5" gutterBottom>
+                  {'パスワードの再設定'}
+                </Typography>
+              </Box>
 
-          <Grid size={{ xs: 12, md: 5 }}>
-            <FormControl fullWidth variant="outlined">
-              <Button
-                variant="contained"
-                size="small"
-                disabled={check_email}
-                onClick={() => {
-                  sendPassResetMail()
-                }}
-              >
-                パスワード再設定用メールの送信
-              </Button>
-            </FormControl>
+              <Box>
+                <FormControl fullWidth variant="outlined">
+                  <TextField
+                    type="email"
+                    label="メールアドレス"
+                    size="small"
+                    value={email}
+                    onChange={(event: any) => {
+                      setCheckEmail(!email_regex.test(event.target.value))
+                      setEmail(event.target.value)
+                    }}
+                    slotProps={{
+                      inputLabel: {
+                        shrink: true
+                      }
+                    }}
+                  />
+                </FormControl>
+              </Box>
 
-            <Typography variant="caption" color={grey[500]}>
-              This site is protected by reCAPTCHA.
-            </Typography>
-          </Grid>
-          <Grid size={{ xs: 12, md: 5 }} textAlign={'center'}>
-            <Link href={'/login'}>
-              <Typography variant="caption">ログイン画面に戻る</Typography>
-            </Link>
+              <Box>
+                <FormControl fullWidth variant="outlined">
+                  <Button
+                    variant="contained"
+                    size="small"
+                    disabled={check_email}
+                    onClick={() => {
+                      sendPassResetMail()
+                    }}
+                  >
+                    パスワード再設定用メールの送信
+                  </Button>
+                </FormControl>
+
+                <Typography variant="caption" sx={{ color: grey[500] }}>
+                  This site is protected by reCAPTCHA.
+                </Typography>
+              </Box>
+              <Box sx={{ textAlign: 'center' }}>
+                <Link href={'/login'}>
+                  <Typography variant="caption">ログイン画面に戻る</Typography>
+                </Link>
+              </Box>
+            </Stack>
           </Grid>
         </Grid>
       </div>

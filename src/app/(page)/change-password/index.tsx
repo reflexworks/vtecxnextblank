@@ -2,14 +2,16 @@
 
 import { useState } from 'react'
 import {
+  Box,
   Button,
   FormControl,
+  Grid,
   IconButton,
   InputAdornment,
+  Stack,
   TextField,
   Typography
 } from '@mui/material'
-import Grid from '@mui/material/Grid2'
 import { useRouter } from 'next/navigation'
 import { handleErrorProps } from '@/utils/browserutil'
 import React from 'react'
@@ -84,106 +86,114 @@ const Main = () => {
     checkPassword(password ? password_regexp.test(password) : undefined)
   }, [password])
 
-React.useEffect(() => {
-  checkDisabled(repassword)
-}, [repassword, checkDisabled])
+  React.useEffect(() => {
+    checkDisabled(repassword)
+  }, [repassword, checkDisabled])
 
   return (
     <>
       <div style={{ marginTop: '100px' }}>
-        <Grid container direction="column" justifyContent="center" alignItems="center" spacing={4}>
-          <Grid size={{ xs: 12, md: 5 }} textAlign={'center'}>
-            <Typography variant="h5" gutterBottom component={'div'}>
-              {constant.app_name}
-            </Typography>
-            <Typography variant="h5" gutterBottom>
-              {'パスワードの再設定'}
-            </Typography>
-          </Grid>
-
+        <Grid container spacing={4} sx={{ justifyContent: 'center' }}>
           <Grid size={{ xs: 12, md: 5 }}>
-            <TextField
-              name="new_password"
-              size="small"
-              slotProps={{
-                inputLabel: {
-                  shrink: true
-                }
-              }}
-              fullWidth
-              onChange={(_e: React.ChangeEvent<HTMLInputElement>) => {
-                const value = _e.target.value
-                setPassword(value)
-              }}
-              type={showPassword ? 'text' : 'password'}
-              defaultValue={password}
-              InputProps={{
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton
-                      aria-label="パスワードの表示を切り替える"
-                      onClick={handleClickShowPassword}
-                      edge="end"
-                    >
-                      {showPassword ? <VisibilityOff /> : <Visibility />}
-                    </IconButton>
-                  </InputAdornment>
-                )
-              }}
-              error={
-                check_password === false || check_password === true ? !check_password : undefined
-              }
-            />
-            <Typography variant="caption" color={check_password ? undefined : 'error'}>
-              {constant.check_password_comment}
-            </Typography>
-          </Grid>
+            <Stack spacing={4}>
+              <Box sx={{ textAlign: 'center' }}>
+                <Typography variant="h5" gutterBottom component={'div'}>
+                  {constant.app_name}
+                </Typography>
+                <Typography variant="h5" gutterBottom>
+                  {'パスワードの再設定'}
+                </Typography>
+              </Box>
 
-          <Grid size={{ xs: 12, md: 5 }}>
-            <TextField
-              name="re_new_password"
-              size="small"
-              slotProps={{
-                inputLabel: {
-                  shrink: true
-                }
-              }}
-              onChange={(_e: React.ChangeEvent<HTMLInputElement>) => {
-                setRePassword(_e.target.value)
-              }}
-              fullWidth
-              defaultValue={repassword}
-              type={showRePassword ? 'text' : 'password'}
-              InputProps={{
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton
-                      aria-label="パスワードの表示を切り替える"
-                      onClick={handleClickShowRePassword}
-                      edge="end"
-                    >
-                      {showPassword ? <VisibilityOff /> : <Visibility />}
-                    </IconButton>
-                  </InputAdornment>
-                )
-              }}
-              error={password ? password !== repassword : undefined}
-            />
-          </Grid>
+              <Box>
+                <TextField
+                  name="new_password"
+                  size="small"
+                  slotProps={{
+                    inputLabel: {
+                      shrink: true
+                    },
 
-          <Grid size={{ xs: 12, md: 5 }}>
-            <FormControl fullWidth variant="outlined">
-              <Button
-                variant="contained"
-                size="small"
-                onClick={() => {
-                  changePass()
-                }}
-                disabled={disabled}
-              >
-                パスワードの再設定
-              </Button>
-            </FormControl>
+                    input: {
+                      endAdornment: (
+                        <InputAdornment position="end">
+                          <IconButton
+                            aria-label="パスワードの表示を切り替える"
+                            onClick={handleClickShowPassword}
+                            edge="end"
+                          >
+                            {showPassword ? <VisibilityOff /> : <Visibility />}
+                          </IconButton>
+                        </InputAdornment>
+                      )
+                    }
+                  }}
+                  fullWidth
+                  onChange={(_e: React.ChangeEvent<HTMLInputElement>) => {
+                    const value = _e.target.value
+                    setPassword(value)
+                  }}
+                  type={showPassword ? 'text' : 'password'}
+                  defaultValue={password}
+                  error={
+                    check_password === false || check_password === true
+                      ? !check_password
+                      : undefined
+                  }
+                />
+                <Typography variant="caption" color={check_password ? undefined : 'error'}>
+                  {constant.check_password_comment}
+                </Typography>
+              </Box>
+
+              <Box>
+                <TextField
+                  name="re_new_password"
+                  size="small"
+                  slotProps={{
+                    inputLabel: {
+                      shrink: true
+                    },
+
+                    input: {
+                      endAdornment: (
+                        <InputAdornment position="end">
+                          <IconButton
+                            aria-label="パスワードの表示を切り替える"
+                            onClick={handleClickShowRePassword}
+                            edge="end"
+                          >
+                            {showPassword ? <VisibilityOff /> : <Visibility />}
+                          </IconButton>
+                        </InputAdornment>
+                      )
+                    }
+                  }}
+                  onChange={(_e: React.ChangeEvent<HTMLInputElement>) => {
+                    setRePassword(_e.target.value)
+                  }}
+                  fullWidth
+                  defaultValue={repassword}
+                  type={showRePassword ? 'text' : 'password'}
+                  error={password ? password !== repassword : undefined}
+                />
+              </Box>
+
+              <Box>
+                <FormControl fullWidth variant="outlined">
+                  <Button
+                    variant="contained"
+                    size="small"
+                    onClick={() => {
+                      changePass()
+                    }}
+                    disabled={disabled}
+                  >
+                    パスワードの再設定
+                  </Button>
+                </FormControl>
+              </Box>
+            </Stack>
           </Grid>
         </Grid>
       </div>
