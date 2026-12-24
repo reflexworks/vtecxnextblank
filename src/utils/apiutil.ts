@@ -24,7 +24,6 @@ export const login = async (req: NextRequest, vtecxnext: VtecxNext): Promise<Sta
     // リクエストヘッダからWSSEを取得
     const wsse: string | null = req.headers.get('x-wsse')
     const reCaptchaToken: string = util.toString(vtecxnext.getParameter('g-recaptcha-token'))
-    console.log(`[api login] x-wsse=${wsse}`)
     if (wsse == null) {
       console.log(`[api login] x-wsse header is required.`)
       throw new VtecxNextError(400, 'Authentication is required.')

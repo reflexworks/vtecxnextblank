@@ -3,8 +3,14 @@ const simpleCache = new Map<string, { data?: any; timestamp: number; promise?: P
 
 const CACHE_KEY_PREFIX = 'requestApi:'
 
+// 500番台のエラーで再試行するまでの待ち時間（ミリ秒）。要素数が再試行の回数になる
+const RETRY_WAIT_MSEC = [300, 700]
+// GETでも再試行しないAPI（使い切りの認証情報を送るので、同じ内容を再送しても失敗する）
+const NO_RETRY_ACTIONS = ['login', 'loginwithrxid']
+
 /**
  * 戻り値がJSONのリクエスト
+ * 500番台のエラーは、GETだけ再試行する（登録・更新は二重に実行されるおそれがあるので再試行しない）
  * @param method メソッド
  * @param apiAction サーバサイドJS名
  * @param urlparam URLパラメータ
@@ -70,33 +76,35 @@ export const requestApi = async (
     }
 
     // 新規リクエスト実行のための関数（リトライ付き）
+    const canRetry = !NO_RETRY_ACTIONS.includes(apiAction)
     let retry_count = 0
     const doRequest = async (): Promise<any> => {
-        const response = await fetch(url, requestInit)
-        retry_count++
-        const status = response.status
-        if (status === 204) {
-          throw response
-        } else if (status >= 400) {
-          if (status >= 500 && retry_count > 10) {
-            return await doRequest()
-          } else {
-            throw response
-          }
+      const response = await fetch(url, requestInit)
+      retry_count++
+      const status = response.status
+      if (status === 204) {
+        throw response
+      } else if (status >= 400) {
+        if (canRetry && status >= 500 && retry_count <= RETRY_WAIT_MSEC.length) {
+          await new Promise((resolve) => setTimeout(resolve, RETRY_WAIT_MSEC[retry_count - 1]))
+          return await doRequest()
         } else {
-          const contentType = response.headers.get('content-type')
-          if (!contentType || contentType.startsWith('application/json')) {
-            return await response.json()
-          } else if (contentType.startsWith('text/csv')) {
-            return await response.blob()
-          } else if (contentType.startsWith('application/pdf')) {
-            return await response.blob()
-          } else if (contentType.startsWith('text/')) {
-            return await response.text()
-          } else {
-            return await response.blob()
-          }
+          throw response
         }
+      } else {
+        const contentType = response.headers.get('content-type')
+        if (!contentType || contentType.startsWith('application/json')) {
+          return await response.json()
+        } else if (contentType.startsWith('text/csv')) {
+          return await response.blob()
+        } else if (contentType.startsWith('application/pdf')) {
+          return await response.blob()
+        } else if (contentType.startsWith('text/')) {
+          return await response.text()
+        } else {
+          return await response.blob()
+        }
+      }
     }
 
     // 新規リクエストの Promise を作成し、キャッシュに登録
@@ -112,38 +120,32 @@ export const requestApi = async (
     return await requestPromise
   } else {
     // GET 以外の場合はキャッシュを利用せずにリクエストを実行
-    let retry_count = 0
     const doRequest = async (): Promise<any> => {
-        const response = await fetch(url, requestInit)
-        retry_count++
-        const status = response.status
-        if (status === 204) {
-          throw response
-        } else if (status >= 400) {
-          if (status >= 500 && retry_count > 10) {
-            return await doRequest()
-          } else {
-            const contentType = response.headers.get('content-type')
-            if (!contentType || contentType.startsWith('application/json')) {
-              throw await response.json()
-            } else {
-              throw response
-            }
-          }
+      const response = await fetch(url, requestInit)
+      const status = response.status
+      if (status === 204) {
+        throw response
+      } else if (status >= 400) {
+        const contentType = response.headers.get('content-type')
+        if (!contentType || contentType.startsWith('application/json')) {
+          throw await response.json()
         } else {
-          const contentType = response.headers.get('content-type')
-          if (!contentType || contentType.startsWith('application/json')) {
-            return await response.json()
-          } else if (contentType.startsWith('text/csv')) {
-            return await response.blob()
-          } else if (contentType.startsWith('application/pdf')) {
-            return await response.blob()
-          } else if (contentType.startsWith('text/')) {
-            return await response.text()
-          } else {
-            return await response.blob()
-          }
+          throw response
         }
+      } else {
+        const contentType = response.headers.get('content-type')
+        if (!contentType || contentType.startsWith('application/json')) {
+          return await response.json()
+        } else if (contentType.startsWith('text/csv')) {
+          return await response.blob()
+        } else if (contentType.startsWith('application/pdf')) {
+          return await response.blob()
+        } else if (contentType.startsWith('text/')) {
+          return await response.text()
+        } else {
+          return await response.blob()
+        }
+      }
     }
     return await doRequest()
   }
@@ -175,7 +177,9 @@ export const requestUrl = async (
   mode?: RequestMode,
   revalidateSec?: number
 ): Promise<any> => {
-  console.log(`[requestUrl] start. method=${method} url=${url}`)
+  // パラメータ・ヘッダ・本文には認証情報が入ることがあるので、ログに出さない
+  const logUrl = url.split('?')[0]
+  console.log(`[requestUrl] start. method=${method} url=${logUrl}`)
   const reqHeaders: any = headers ? headers : {}
   //reqHeaders['X-Requested-With'] = 'XMLHttpRequest'
   //reqHeaders['Access-Control-Request-Origin'] = process.env.NEXT_PUBLIC_VTECXNEXT_URL
@@ -203,7 +207,6 @@ export const requestUrl = async (
     requestInit['mode'] = mode
   }
 
-  console.log(`[requestUrl] method=${method} url=${url} requestInit=${JSON.stringify(requestInit)}`)
   let data
   try {
     const response = await fetch(url, requestInit)
@@ -216,13 +219,10 @@ export const requestUrl = async (
       console.log(`[requestUrl] content-type=${contentType}`)
       if (!contentType || contentType.startsWith('application/json')) {
         data = JSON.stringify(await response.json())
-        console.log(`[requestUrl] data(json) = ${JSON.stringify(data)}`)
       } else if (contentType.startsWith('text/') || contentType.startsWith('application/xml')) {
         data = await response.text()
-        console.log(`[requestUrl] data(text) = ${data}`)
       } else {
         data = await response.blob()
-        console.log(`[requestUrl] data(blob) = ${data}`)
       }
     }
   } catch (err) {
